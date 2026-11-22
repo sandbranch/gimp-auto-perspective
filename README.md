@@ -6,8 +6,9 @@ fit a rotation, lens shifts and a shear that make them so, and transform
 the image. The method is that of darktable's "rotate and perspective"
 module (ashift, after ShiftN).
 
-**Status: it corrects; the dialog with its preview has passed its first
-run in GIMP's window (OK applies the correction; PLAN.md 5.5).** Line detection
+**Status: first version (0.1.0).** It corrects, the dialog with its
+preview works in GIMP's window, and undo restores the image (PLAN.md
+5.5). Line detection
 (LSD), the fit (ashift's model, cost and RANSAC, our own Nelder-Mead),
 the crop and the warp run in the core and on the command line, tested
 against darktable's homography, LSD 1.6's output and facades rendered
