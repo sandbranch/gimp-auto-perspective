@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Perspective for GIMP 3: converging lines made straight</title>
+<meta name="description" content="Automatic line based perspective correction for GIMP 3. Finds the lines of a building that should be vertical and horizontal, fits a rotation, lens shifts and a shear, and transforms the image. The ashift method, after ShiftN.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Auto Perspective for GIMP 3">
+<meta property="og:description" content="Automatic perspective correction for GIMP 3: find the lines that should be vertical and horizontal, fit, transform, crop. The method of darktable's ashift, after ShiftN.">
+<meta property="og:url" content="https://sandbranch.github.io/gimp-auto-perspective/">
+<meta property="og:image" content="https://sandbranch.github.io/gimp-auto-perspective/img/kirkgate-after.jpg">
+<meta property="og:image:alt" content="Kirkgate Market in Leeds with its walls corrected to vertical">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="sheet-head">
+  <svg class="keystone" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+    <!-- converging verticals, as a camera tilted upwards sees them -->
+    <g class="conv">
+      <line x1="80"   y1="220" x2="330" y2="0"/>
+      <line x1="230"  y1="220" x2="420" y2="0"/>
+      <line x1="380"  y1="220" x2="510" y2="0"/>
+      <line x1="530"  y1="220" x2="600" y2="0"/>
+      <line x1="670"  y1="220" x2="690" y2="0"/>
+      <line x1="820"  y1="220" x2="780" y2="0"/>
+      <line x1="970"  y1="220" x2="870" y2="0"/>
+      <line x1="1120" y1="220" x2="960" y2="0"/>
+    </g>
+  </svg>
+  <div class="head-text">
+    <p class="kicker">GIMP 3 plug-in &middot; Image &gt; Transform &gt; Auto Perspective...</p>
+    <h1>Auto Perspective</h1>
+    <p class="lede">Automatic correction of converging lines. It finds the lines of a
+    building that should be vertical and horizontal, fits a rotation, lens
+    shifts and a shear that make them so, and transforms the image.</p>
+  </div>
+  <div class="parallel" aria-hidden="true"></div>
+</header>
+
+<main>
+
+<section class="plate" aria-labelledby="ba">
+  <h2 id="ba"><span class="no">1</span> Before and after</h2>
+  <div class="pair">
+    <figure>
+      <img src="img/kirkgate-before.jpg" width="640" height="480"
+           alt="Kirkgate Market in Leeds photographed from the street looking up; the walls lean inwards">
+      <figcaption><b>Before.</b> Taken from the street looking up: the walls lean in.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/kirkgate-after.jpg" width="640" height="522"
+           alt="The same photo corrected: the walls of Kirkgate Market stand vertical">
+      <figcaption><b>After.</b> The automatic mode chose Vertical.</figcaption>
+    </figure>
+  </div>
+  <dl class="readout">
+    <div><dt>mode</dt><dd>Vertical (chosen by Automatic)</dd></div>
+    <div><dt>rotation</dt><dd>-4.09&deg;</dd></div>
+    <div><dt>vertical shift</dt><dd>0.341</dd></div>
+    <div><dt>crop</dt><dd>largest rectangle, keeps 78 % of the photo</dd></div>
+  </dl>
+  <p class="note">Made with <code>auto-perspective-cli warp --mode=auto --crop=largest --interp=cubic</code>,
+  the same core and the same numbers as the plug-in.</p>
+  <p class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Kirkgate_Market_02.jpg">Kirkgate Market 02.jpg</a>
+  by Immanuel Giel, 2018, Wikimedia Commons, released under
+  <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> (no credit is required; given anyway).
+  Scaled down here; the right hand picture is our correction of it.</p>
+</section>
+
+<section class="plate" aria-labelledby="how">
+  <h2 id="how"><span class="no">2</span> Structure, fit, transform</h2>
+  <ol class="steps">
+    <li><b>Structure.</b> Line segments are found with LSD, the line segment
+      detector. Each line within 30 degrees of vertical or horizontal is
+      sorted into one of the two kinds; RANSAC on the vanishing points
+      drops the outliers.</li>
+    <li><b>Fit.</b> Four values: a rotation, a vertical and a horizontal lens
+      shift, and a shear. A Nelder-Mead simplex looks for the values that
+      make the vertical lines vertical and the horizontal ones horizontal.</li>
+    <li><b>Transform and crop.</b> The image is warped, then cropped to the
+      largest rectangle, the largest of the same shape, or not at all.</li>
+  </ol>
+  <p>Modes: <b>Automatic</b>, <b>Vertical</b>, <b>Horizontal</b>, <b>Full</b>,
+  <b>Rotation only</b>, and <b>Guided by a path</b>, where you draw the lines
+  yourself. The focal length comes from EXIF unless you set it. It applies to
+  the whole image (layers, channels, paths, the selection) or to the layer, in
+  one undo group. It returns the status, the four values and the mode used, so
+  it can be scripted as <code>plug-in-auto-perspective</code>.</p>
+
+  <figure class="wide">
+    <img src="img/dialog.png" width="1400" height="900"
+         alt="The Auto Perspective dialog in GIMP: a preview with green vertical lines, blue horizontal lines and a yellow crop rectangle, and the settings beside it">
+    <figcaption>The dialog on a synthetic facade seen from below: the lines it found
+    (<span class="k-v">green vertical</span>, <span class="k-h">blue horizontal</span>)
+    and the crop (<span class="k-c">yellow</span>) in the preview, the settings beside it.</figcaption>
+  </figure>
+
+  <div class="pair pair-small">
+    <figure>
+      <img src="img/transform-menu.png" width="500" height="576"
+           alt="GIMP's Image menu open at Transform, with Auto Perspective... at the bottom of the submenu">
+      <figcaption>Image &gt; Transform &gt; Auto Perspective...</figcaption>
+    </figure>
+    <figure>
+      <img src="img/result.png" width="1400" height="900"
+           alt="The synthetic facade after OK: its verticals straight and the canvas cropped">
+      <figcaption>After OK: the verticals straightened and the canvas cropped.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="plate" aria-labelledby="meas">
+  <h2 id="meas"><span class="no">3</span> Measured</h2>
+  <p>Version 0.1.0 is a first version. These are the measurements the README reports:</p>
+  <ul class="ticks">
+    <li>Facades rendered through a camera with known angles: after the fit the
+      facade edges are straight within 0.02 degrees.</li>
+    <li>In GIMP, the facade's true edges come out vertical within 0.005 degrees.</li>
+    <li>13 freely licensed real photos (buildings, interiors, streets, a forest and
+      a landscape): on the nine with a building's lines the strongest verticals end
+      up within 0.08 to 0.47 degrees (weighted median). Photos taken straight are
+      left nearly alone, a landscape without straight lines is left alone entirely,
+      in under a second each.</li>
+    <li>The guided mode, with lines drawn as a path, is measured on known edges too.</li>
+  </ul>
+  <p>The tests run isolated from your own folders: unit tests under AddressSanitizer
+  and UBSan, the plug-in in GIMP without a window, and the menu, dialog and undo in
+  GIMP's window. The details are in the repository's
+  <a href="https://github.com/sandbranch/gimp-auto-perspective/blob/main/PLAN.md">PLAN.md</a> and
+  <a href="https://github.com/sandbranch/gimp-auto-perspective/blob/main/docs/research.md">docs/research.md</a>.</p>
+</section>
+
+<section class="plate" aria-labelledby="get">
+  <h2 id="get"><span class="no">4</span> Get it</h2>
+  <p class="status"><b>Release 0.1.0 is being prepared and is not public yet.</b>
+  Until it is, build from source. A ready to unpack Linux build will be linked here
+  when the release is out.</p>
+
+  <h3>Requirements</h3>
+  <ul class="ticks">
+    <li>GIMP 3 (3.0 or newer) with its development files; developed and checked on
+      the native GIMP 3.2 on Linux, not the Flatpak or Snap.</li>
+    <li>meson and ninja. On Debian and Ubuntu:
+      <code>sudo apt install gimp libgimp-3.0-dev meson ninja-build</code></li>
+  </ul>
+
+  <h3>Build</h3>
+  <p>Through <a href="https://github.com/sandbranch/gimp-devtools">gimp-devtools</a>,
+  cloned next to this folder:</p>
+<pre><code>git clone https://github.com/sandbranch/gimp-devtools
+git clone https://github.com/sandbranch/gimp-auto-perspective
+cd gimp-auto-perspective
+../gimp-devtools/gimp-build.sh . meson setup build
+../gimp-devtools/gimp-build.sh . ninja -C build
+tests/run.sh</code></pre>
+  <p>Nothing installs into your GIMP unless you run <code>ninja install</code> with a
+  <code>-Dplugindir</code> of your choice, for a user installation e.g.
+  <code>~/.config/GIMP/3.2/plug-ins</code>. Then restart GIMP and look in
+  <b>Image &gt; Transform</b>.</p>
+  <p><code>meson setup build -Dplugin=disabled</code> builds only the core, the command
+  line tool and the unit tests, which need no GIMP.</p>
+</section>
+
+<section class="plate" aria-labelledby="lineage">
+  <h2 id="lineage"><span class="no">5</span> Lineage and credits</h2>
+  <p>The method comes from a line of free tools for the architectural photographer
+  without a shift lens:</p>
+  <dl class="tree">
+    <dt><a href="http://www.shiftn.de/">ShiftN</a> by Marcus Hebel</dt>
+    <dd>Automatic correction of converging lines: it finds the vertical edges in
+      architectural photos and corrects the perspective as if a shift lens had
+      been used.</dd>
+    <dt><a href="https://docs.darktable.org/usermanual/stable/en/module-reference/processing-modules/rotate-perspective/">darktable's rotate and perspective module</a> (ashift)</dt>
+    <dd>Inspired by ShiftN; introduced by Ulrich Pegelow in
+      <a href="https://www.darktable.org/2016/03/a-new-module-for-automatic-perspective-correction/">2016</a>
+      and kept by the darktable developers. This plug-in ports its homography,
+      cost, RANSAC and crop, with attribution in each file
+      (GPL-3.0-or-later).</dd>
+    <dt>LSD, the line segment detector</dt>
+    <dd>R. Grompone von Gioi, J. Jakubowicz, J.-M. Morel, G. Randall,
+      <a href="https://doi.org/10.5201/ipol.2012.gjmr-lsd">"LSD: a Line Segment Detector"</a>,
+      Image Processing On Line, 2012. <code>src/core/lsd.c</code> is a C port of
+      OpenCV's <code>lsd.cpp</code> and keeps its 3-clause BSD licence.</dd>
+    <dt>Auto Perspective for GIMP 3</dt>
+    <dd>This plug-in, by sandbranch. Our own Nelder-Mead; the rest as above.</dd>
+  </dl>
+</section>
+
+</main>
+
+<footer class="title-block">
+  <table>
+    <tr><th>Project</th><td>gimp-auto-perspective 0.1.0</td></tr>
+    <tr><th>Licence</th><td>GPL-3.0-or-later; <code>lsd.c</code> 3-clause BSD</td></tr>
+    <tr><th>Source</th><td><a href="https://github.com/sandbranch/gimp-auto-perspective">github.com/sandbranch/gimp-auto-perspective</a></td></tr>
+    <tr><th>Issues</th><td><a href="https://github.com/sandbranch/gimp-auto-perspective/issues">github.com/sandbranch/gimp-auto-perspective/issues</a></td></tr>
+    <tr><th>Copyright</th><td>2026 David</td></tr>
+  </table>
+</footer>
+
+</body>
+</html>

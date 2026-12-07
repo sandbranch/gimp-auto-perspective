@@ -1,0 +1,269 @@
+/* Auto Perspective: a drafting sheet on sandstone paper.
+   The overlay colours are the plug-in's own preview: green verticals,
+   blue horizontals, yellow crop. */
+
+:root {
+  --paper: #f2ebdd;
+  --paper-2: #e8dfcc;
+  --ink: #1d2427;
+  --ink-soft: #4a5256;
+  --v: #23803a;      /* vertical lines */
+  --h: #2a5ca8;      /* horizontal lines */
+  --crop: #b88a0e;   /* crop rectangle */
+  --rule: #c9bc9f;
+  --serif: Charter, "Bitstream Charter", "Charis SIL", Cambria, Georgia, serif;
+  --narrow: "DejaVu Sans Condensed", "Liberation Sans Narrow", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --mono: "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 17px/1.55 var(--serif);
+  /* faint vertical drafting grid: the lines the fit is after */
+  background:
+    repeating-linear-gradient(90deg, transparent 0 47px, rgba(35, 128, 58, 0.07) 47px 48px),
+    var(--paper);
+}
+
+a { color: var(--h); text-underline-offset: 2px; }
+a:hover { color: var(--v); }
+
+code, pre { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--paper-2); padding: 0 0.25em; }
+
+/* header: lines converge above, run parallel below */
+
+.sheet-head {
+  position: relative;
+  border-bottom: 3px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.keystone {
+  display: block;
+  width: 100%;
+  height: 120px;
+}
+.keystone .conv line {
+  stroke: var(--v);
+  stroke-width: 2;
+  filter: brightness(1.5);
+}
+
+.head-text {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 1.8rem;
+  position: relative;
+}
+
+.kicker {
+  font: 600 0.8rem/1.3 var(--mono);
+  color: #e9c75a;
+  margin: 0 0 0.4rem;
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  font: 700 clamp(2.6rem, 8vw, 5.2rem)/0.95 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.9rem;
+}
+
+.lede {
+  max-width: 40rem;
+  margin: 0;
+  font-size: 1.12rem;
+  color: #e6dfd0;
+}
+
+.parallel {
+  height: 60px;
+  background: repeating-linear-gradient(90deg, transparent 0 74px, #4fb865 74px 76px);
+  opacity: 0.85;
+}
+
+/* sheets */
+
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.plate {
+  padding: 2.4rem 0 1.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+h2 {
+  font: 700 1.5rem/1.2 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+h2::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--h);
+}
+.no {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--ink);
+  font: 700 1rem var(--mono);
+}
+
+h3 {
+  font: 700 1rem/1.3 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 1.6rem 0 0.4rem;
+  color: var(--ink-soft);
+}
+
+figure { margin: 0; }
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--ink);
+  background: #fff;
+}
+figcaption {
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  padding: 0.45rem 0 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.pair-small { grid-template-columns: 1fr 2fr; margin-top: 1.4rem; }
+
+.wide { margin: 1.4rem 0 0; }
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  gap: 0 2rem;
+  margin: 1.2rem 0 0.6rem;
+  padding: 0.7rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+.readout dt { color: #9fd3ab; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.readout dd { margin: 0; }
+
+.note { margin: 0.4rem 0; }
+.credit { font-size: 0.85rem; color: var(--ink-soft); }
+
+.steps { padding-left: 1.4rem; }
+.steps li { margin-bottom: 0.6rem; }
+.steps li::marker { font: 700 1rem var(--mono); color: var(--h); }
+
+.k-v { color: var(--v); font-weight: 700; }
+.k-h { color: var(--h); font-weight: 700; }
+.k-c { color: var(--crop); font-weight: 700; }
+
+.ticks { list-style: none; padding: 0; }
+.ticks li {
+  padding-left: 1.4rem;
+  margin-bottom: 0.5rem;
+  position: relative;
+}
+/* a short vertical stroke, plumb */
+.ticks li::before {
+  content: "";
+  position: absolute;
+  left: 0.35rem; top: 0.35em;
+  width: 3px; height: 1em;
+  background: var(--v);
+}
+
+.status {
+  border-left: 6px solid var(--crop);
+  background: var(--paper-2);
+  padding: 0.8rem 1rem;
+}
+
+pre {
+  background: var(--ink);
+  color: #e6dfd0;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  border-left: 6px solid var(--v);
+  line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: 1em; }
+
+.tree { margin: 0; border-left: 3px solid var(--v); padding-left: 1.2rem; }
+.tree dt { font-weight: 700; margin-top: 1rem; position: relative; }
+.tree dt::before {
+  content: "";
+  position: absolute;
+  left: -1.2rem; top: 0.75em;
+  width: 0.9rem; height: 3px;
+  background: var(--h);
+}
+.tree dt:first-child { margin-top: 0; }
+.tree dd { margin: 0.2rem 0 0; }
+
+/* footer: a drawing's title block */
+
+.title-block {
+  max-width: 62rem;
+  margin: 2.4rem auto 3rem;
+  padding: 0 1.5rem;
+}
+.title-block table {
+  margin-left: auto;
+  border-collapse: collapse;
+  border: 2px solid var(--ink);
+  font-size: 0.9rem;
+  background: var(--paper);
+}
+.title-block th, .title-block td {
+  border: 1px solid var(--ink);
+  padding: 0.35rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+.title-block th {
+  font: 700 0.72rem/1.6 var(--narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .keystone { height: 80px; }
+  .parallel { height: 36px; }
+  .pair, .pair-small { grid-template-columns: 1fr; }
+  .readout { grid-template-columns: 1fr 1fr; gap: 0.6rem 1.2rem; }
+  .title-block table { margin-left: 0; width: 100%; }
+  .title-block td { word-break: break-word; }
+}
