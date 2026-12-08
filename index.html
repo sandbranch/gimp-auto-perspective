@@ -134,9 +134,18 @@
 
 <section class="plate" aria-labelledby="get">
   <h2 id="get"><span class="no">4</span> Get it</h2>
-  <p class="status"><b>Release 0.1.0 is being prepared and is not public yet.</b>
-  Until it is, build from source. A ready to unpack Linux build will be linked here
-  when the release is out.</p>
+  <h3>Download</h3>
+  <p>Release 0.1.0:
+  <a href="https://github.com/sandbranch/gimp-auto-perspective/releases/download/v0.1.0/gimp-auto-perspective-0.1.0-linux-x86_64.tar.gz"><code>gimp-auto-perspective-0.1.0-linux-x86_64.tar.gz</code></a>
+  (<a href="https://github.com/sandbranch/gimp-auto-perspective/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a>,
+  <a href="https://github.com/sandbranch/gimp-auto-perspective/releases/tag/v0.1.0">release notes</a>).
+  Extract it into your home folder and restart GIMP:</p>
+<pre><code>tar -xzf gimp-auto-perspective-0.1.0-linux-x86_64.tar.gz -C ~</code></pre>
+  <p>That puts the plug-in in <code>~/.config/GIMP/3.2/plug-ins/gimp-auto-perspective/</code>;
+  <code>INSTALL.txt</code> there says how to uninstall.</p>
+  <p class="status">Built on Ubuntu 26.04.1 LTS (x86_64) against GIMP 3.2.8 and GEGL
+  0.4.72, for the native GIMP (not the Flatpak or Snap), and checked only there.
+  On other systems, build from source as below.</p>
 
   <h3>Requirements</h3>
   <ul class="ticks">
@@ -146,7 +155,7 @@
       <code>sudo apt install gimp libgimp-3.0-dev meson ninja-build</code></li>
   </ul>
 
-  <h3>Build</h3>
+  <h3>Build from source</h3>
   <p>Through <a href="https://github.com/sandbranch/gimp-devtools">gimp-devtools</a>,
   cloned next to this folder:</p>
 <pre><code>git clone https://github.com/sandbranch/gimp-devtools
