@@ -76,7 +76,7 @@ gimp_run $asan_env \
   --env=GDK_BACKEND=broadway --env=BROADWAY_DISPLAY=:$display \
   --env=GIMP3_DIRECTORY="$profile" --env=GUI_OUT="$out" \
   --env=GUI_IN="$tests/output/gui-in" \
-  --env=GUI_MODE="${GUI_MODE:-dialog}" -- sh -c \
+  --env=GUI_MODE="${GUI_MODE:-dialog}" --env=GUI_PHOTO="${GUI_PHOTO:-}" -- sh -c \
   "broadwayd --port $port :$display & bw=\$!; trap 'kill \$bw' EXIT; \
    i=0; while [ ! -f '$out/page-open' ] && [ \$i -lt 300 ]; do sleep 0.2; i=\$((i+1)); done; \
    gimp-3.2 --new-instance --no-splash --no-fonts \

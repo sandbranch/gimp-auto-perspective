@@ -1,5 +1,6 @@
 # Runs inside GIMP on a Broadway display (tests/gui/start.sh). Opens the
-# synthetic facade of tests/synth.py (GUI_IN/facade.pfm) and:
+# synthetic facade of tests/synth.py (GUI_IN/facade.pfm), or the photo
+# GUI_PHOTO scaled to 640 pixels across when it is given, and:
 #
 #   GUI_MODE=menu    runs nothing: the test opens Image > Transform
 #   GUI_MODE=dialog  runs Image > Transform > Auto Perspective... with its dialog,
@@ -23,11 +24,12 @@ import time
 import gi
 gi.require_version('Gimp', '3.0')
 gi.require_version('Gegl', '0.4')
-from gi.repository import Gegl, Gimp  # noqa: E402
+from gi.repository import Gegl, Gimp, Gio  # noqa: E402
 
 out = os.environ['GUI_OUT']
 inp = os.environ['GUI_IN']
 mode = os.environ.get('GUI_MODE', 'dialog')
+photo = os.environ.get('GUI_PHOTO', '')
 pdb = Gimp.get_pdb()
 
 
@@ -72,7 +74,19 @@ def checksum(image):
     return s.hexdigest()
 
 
-image = open_facade()
+def open_photo(path, width=640):
+    image = Gimp.file_load(Gimp.RunMode.NONINTERACTIVE, Gio.File.new_for_path(path))
+    image.scale(width, round(image.get_height() * width / image.get_width()))
+    # an image loaded through the PDB comes with its undo disabled (Edit >
+    # Undo stays greyed out after the plug-in); a user's File > Open has
+    # it enabled, and the undo test needs it
+    while not image.undo_is_enabled():
+        image.undo_enable()
+    image.clean_all()
+    return image
+
+
+image = open_photo(photo) if photo else open_facade()
 display = Gimp.Display.new(image)
 Gimp.displays_flush()
 before = checksum(image)

@@ -9,6 +9,14 @@
 #           then Ctrl+Z on the canvas: the image back to its size, layers
 #           and pixels from before (one undo group)
 #
+# With GUI_PHOTO=<photo> the dialog runs on that photo, scaled to 640
+# pixels across, instead of the synthetic facade; docs/dialog.png and
+# docs/result.png are 02-dialog-preview.png and 03-result.png of a run on
+# Kirkgate Market (CC0, the photo of the README's before and after,
+# which tests/real.sh fetches; automatic also picks vertical there):
+#
+#   GUI_PHOTO=tests/output/real/Kirkgate_Market_02.jpg tests/gui/gui-test.sh
+#
 # Run tests/gimp-test.sh first (it installs the plug-in into the test
 # profile). Needs a headless Chrome, node 22 and ../gimp-devtools (or
 # GIMP_PLUGIN_DEVTOOLS) for gui/cdp.mjs; skipped without them. GIMP runs
@@ -31,6 +39,11 @@ fail () { echo "GUI FAIL $1"; status=1; }
 # shellcheck source=SCRIPTDIR/../isolate.sh
 . "$tests/isolate.sh"
 rm -f "$out"/0*.png
+if [ -n "${GUI_PHOTO:-}" ]; then
+    case $GUI_PHOTO in /*) ;; *) GUI_PHOTO=$(pwd)/$GUI_PHOTO ;; esac
+    [ -f "$GUI_PHOTO" ] || { echo "GUI FAIL no photo $GUI_PHOTO"; exit 1; }
+    export GUI_PHOTO
+fi
 mkdir -p "$tests/output/gui-in"
 python3 "$tests/synth.py" --size=640,480 --pitch=10 --roll=2 "$tests/output/gui-in/facade.pfm" ||
   { echo "GUI FAIL tests/synth.py"; exit 1; }
@@ -46,7 +59,7 @@ TRANSFORM_ITEM=${GUI_TRANSFORM_ITEM:-246,175}
 OK_FROM_RIGHT=${GUI_OK_FROM_RIGHT:-55}
 OK_FROM_BOTTOM=${GUI_OK_FROM_BOTTOM:-22}
 # a spot of the canvas outside the image (the grey around it, below the
-# cropped facade in docs/result.png), clicked so that Ctrl+Z goes to the
+# cropped image in docs/result.png), clicked so that Ctrl+Z goes to the
 # image window; the active tool there is Crop, and a click without a drag
 # outside the image makes no undo step (an Escape follows anyway)
 CANVAS=${GUI_CANVAS:-150,780}
@@ -99,7 +112,9 @@ session () {
           fail "dialog: the canvas was not cropped: $(tr '\n' ' ' < "$out/result.txt")" ||
           pass "dialog: the canvas was cropped ($(grep '^size' "$out/result.txt"))"
         result_is "unchanged no" "dialog: the image was corrected"
-        $cdp "$view" wait:800 shot:"$out/03-result.png" >/dev/null
+        # (the pointer moved over the Layers dock first, so that no brush
+        # outline shows on the canvas)
+        $cdp "$view" move:1270,600 wait:800 shot:"$out/03-result.png" >/dev/null
         # undo: Escape (for a popup that may hold the keyboard), a click
         # on the canvas, Escape (for a crop rectangle the click may have
         # begun), then Ctrl+Z until the image changes, up to 3 times;

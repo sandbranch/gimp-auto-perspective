@@ -85,20 +85,22 @@ picture is our correction of it.
     line, paths, channels and the selection, every mode and format, the
     guided mode measured on known edges.
   - `tests/gui/gui-test.sh`: the menu, the dialog and undo in GIMP's
-    window on Broadway (needs Chrome and node).
+    window on Broadway (needs Chrome and node), on a synthetic facade
+    or, with `GUI_PHOTO`, on a photo (the screenshots below are of
+    Kirkgate Market).
   - `tests/run.sh`: all of them.
   - `tests/synth.py`: synthetic facades seen by a camera turned by known
     angles, the truth for the recovery tests to come.
 
-The dialog on a synthetic facade seen from below: the lines it found
-(green vertical, blue horizontal) and the crop (yellow) in the preview,
-the settings beside it.
+The dialog on the Kirkgate Market photo above, scaled to 640 x 480: the
+lines it found (green vertical, blue horizontal) and the crop (yellow)
+in the preview, the settings beside it; automatic chose vertical.
 
-![The Auto Perspective dialog](docs/dialog.png)
+![The Auto Perspective dialog on Kirkgate Market](docs/dialog.png)
 
 After OK: the verticals straightened and the canvas cropped.
 
-![The facade corrected](docs/result.png)
+![Kirkgate Market corrected](docs/result.png)
 
 ## Download
 
