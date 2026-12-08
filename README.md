@@ -100,6 +100,20 @@ After OK: the verticals straightened and the canvas cropped.
 
 ![The facade corrected](docs/result.png)
 
+## Download
+
+[Release 0.1.0](https://github.com/sandbranch/gimp-auto-perspective/releases/tag/v0.1.0) has a build for Linux
+x86_64, [`gimp-auto-perspective-0.1.0-linux-x86_64.tar.gz`](https://github.com/sandbranch/gimp-auto-perspective/releases/download/v0.1.0/gimp-auto-perspective-0.1.0-linux-x86_64.tar.gz).
+Extract it into your home folder and restart GIMP:
+
+```
+tar -xzf gimp-auto-perspective-0.1.0-linux-x86_64.tar.gz -C ~
+```
+
+It was built on Ubuntu 26.04.1 LTS (x86_64) against GIMP 3.2.8 and GEGL
+0.4.72, for the native GIMP (not the Flatpak or Snap), and checked only
+there. On other systems, or to build it yourself, build from source as below.
+
 ## Building
 
 Against the native GIMP 3 and its development files (on Debian and
